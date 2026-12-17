@@ -1,0 +1,13 @@
+{
+  "appName": "Plateforme Dépôts & Retraits",
+  "logoDataUrl": "",
+  "transactions": [],
+  "changes": [
+    {
+      "title": "Réinitialisation complète",
+      "detail": "Toutes les données (dépôts/retraits) ont été supprimées.",
+      "tag": "Réinitialisation",
+      "when": "17/12/2026 01:24:37"
+    }
+  ]
+}

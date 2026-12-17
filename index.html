@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plateforme Dépôts & Retraits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0b1220; --panel:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.12); --text:#eaf0ff; --muted:#a8b3d6; --deposit:#2ee59d; --withdraw:#ff5c7a; --change:#7aa7ff; --shadow:0 14px 40px rgba(0,0,0,0.35); --radius:16px; }
+    *{box-sizing:border-box;} body{margin:0;font-family:"Outfit",system-ui,sans-serif;background:radial-gradient(900px 500px at 15% 10%, rgba(122,167,255,0.22), transparent 60%),radial-gradient(800px 450px at 85% 20%, rgba(46,229,157,0.18), transparent 55%),var(--bg);color:var(--text);min-height:100vh;}
+    .wrap{width:min(1100px,92vw);margin:0 auto;padding:28px 0 44px;} header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04));border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+    .title{display:flex;gap:14px;align-items:flex-start;} .title img{width:52px;height:52px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.2);display:none;} .title h1{margin:0 0 6px;font-size:clamp(1.6rem,2.4vw,2.4rem);letter-spacing:-0.02em;} .title p{margin:0;color:var(--muted);line-height:1.45;max-width:70ch;}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(0,0,0,0.22);color:var(--muted);white-space:nowrap;} .dot{width:10px;height:10px;border-radius:50%;background:var(--deposit);box-shadow:0 0 0 4px rgba(46,229,157,0.18);}
+    .grid{display:grid;grid-template-columns:1.35fr 0.85fr;gap:18px;margin-top:18px;} @media(max-width:900px){.grid{grid-template-columns:1fr;}header{flex-direction:column;}}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;} .card-head{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.18);} .card-head h2{margin:0;font-size:1.1rem;} .hint{color:var(--muted);font-size:0.92rem;}
+    .table-wrap{padding:12px 12px 14px;overflow-x:auto;} table{width:100%;border-collapse:collapse;min-width:640px;} th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,0.08);} th{color:var(--muted);font-weight:600;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;} tr:hover td{background:rgba(255,255,255,0.03);}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);font-weight:600;font-size:0.9rem;} .pill.deposit{color:var(--deposit);background:rgba(46,229,157,0.10);} .pill.withdraw{color:var(--withdraw);background:rgba(255,92,122,0.10);} .amount{font-variant-numeric:tabular-nums;font-weight:700;} .muted{color:var(--muted);}
+    .list{padding:10px 14px 16px;display:grid;gap:12px;} .item{padding:12px;border:1px solid rgba(255,255,255,0.10);border-radius:14px;background:rgba(0,0,0,0.18);} .item-top{display:flex;align-items:center;justify-content:space-between;gap:10px;} .item-title{font-weight:700;} .tag{font-size:0.82rem;color:var(--change);border:1px solid rgba(122,167,255,0.35);background:rgba(122,167,255,0.10);padding:4px 8px;border-radius:999px;white-space:nowrap;} .item p{margin:8px 0 0;color:var(--muted);line-height:1.45;} .item small{display:block;margin-top:8px;color:rgba(234,240,255,0.65);}
+    input,select,button{font-family:inherit;} button{cursor:pointer;}
+    footer{margin-top:18px;color:rgba(234,240,255,0.65);font-size:0.92rem;line-height:1.5;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <img id="appLogoImg" alt="Logo" />
+        <div>
+          <h1 id="appTitle">Plateforme Dépôts & Retraits</h1>
+          <p>Page accessible par lien. Toute personne voyant cette page voit les mêmes informations et les changements (données partagées sur le serveur).</p>
+        </div>
+      </div>
+      <div class="badge"><span class="dot"></span><span id="statusText">Connexion...</span></div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head"><h2>Dépôts & Retraits</h2><div class="hint">Partagé pour tous</div></div>
+        <div class="table-wrap">
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:6px 6px 14px;">
+            <div class="item" style="margin:0;"><div class="muted" style="font-size:0.9rem;">Total dépôts</div><div class="amount" id="totalDeposits" style="font-size:1.25rem;margin-top:6px;">—</div></div>
+            <div class="item" style="margin:0;"><div class="muted" style="font-size:0.9rem;">Total retraits</div><div class="amount" id="totalWithdrawals" style="font-size:1.25rem;margin-top:6px;">—</div></div>
+            <div class="item" style="margin:0;border-color:rgba(122,167,255,0.35);"><div class="muted" style="font-size:0.9rem;">Solde (dépôts − retraits)</div><div class="amount" id="balance" style="font-size:1.35rem;margin-top:6px;">—</div></div>
+          </div>
+
+          <div style="padding:0 6px 14px;">
+            <details style="border:1px solid rgba(255,255,255,0.10);border-radius:14px;background:rgba(0,0,0,0.18);padding:12px;">
+              <summary style="cursor:pointer;font-weight:700;">Ajouter un dépôt / retrait</summary>
+              <form id="txForm" style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                <label style="display:grid;gap:6px;"><span class="muted" style="font-size:0.9rem;">Date</span><input id="fDate" required placeholder="2026-02-12 10:30" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text);" /></label>
+                <label style="display:grid;gap:6px;"><span class="muted" style="font-size:0.9rem;">Type</span><select id="fType" required style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text);"><option value="Dépôt">Dépôt</option><option value="Retrait">Retrait</option></select></label>
+                <label style="display:grid;gap:6px;"><span class="muted" style="font-size:0.9rem;">Montant</span><input id="fAmount" type="number" min="0" step="1" required placeholder="50000" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text);" /></label>
+                <label style="display:grid;gap:6px;"><span class="muted" style="font-size:0.9rem;">Référence</span><input id="fRef" required placeholder="DEP-0001" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text);" /></label>
+                <label style="display:grid;gap:6px;grid-column:1/-1;"><span class="muted" style="font-size:0.9rem;">Note (optionnel)</span><input id="fNote" placeholder="Ex: Dépôt client X" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text);" /></label>
+                <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                  <button type="submit" style="padding:10px 14px;border-radius:12px;border:1px solid rgba(46,229,157,0.35);background:rgba(46,229,157,0.12);color:var(--text);font-weight:700;">Enregistrer</button>
+                </div>
+              </form>
+            </details>
+          </div>
+
+          <div style="padding:0 6px 14px;">
+            <details style="border:1px solid rgba(255,255,255,0.10);border-radius:14px;background:rgba(0,0,0,0.18);padding:12px;">
+              <summary style="cursor:pointer;font-weight:700;">Paramètres (nom et logo) — mot de passe requis</summary>
+              <div style="margin-top:12px;display:grid;gap:10px;">
+                <p class="muted" style="margin:0;">Mot de passe requis : <strong>Ziper123@</strong></p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" id="btnOpenSettings" style="padding:10px 14px;border-radius:12px;border:1px solid rgba(122,167,255,0.35);background:rgba(122,167,255,0.10);color:var(--text);font-weight:700;">Modifier nom / logo</button>
+                </div>
+                <div id="settingsPanel" style="display:none;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.10);">
+                  <label style="display:grid;gap:6px;max-width:520px;"><span class="muted" style="font-size:0.9rem;">Nom de l'application</span><input id="setAppName" placeholder="Ex: Ma Plateforme" style="padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:var(--text);" /></label>
+                  <label style="display:grid;gap:6px;max-width:520px;margin-top:10px;"><span class="muted" style="font-size:0.9rem;">Logo (image)</span><input id="setAppLogo" type="file" accept="image/*" style="color:var(--text);" /></label>
+                  <div style="margin-top:12px;"><button type="button" id="btnSaveBrand" style="padding:10px 14px;border-radius:12px;border:1px solid rgba(46,229,157,0.35);background:rgba(46,229,157,0.12);color:var(--text);font-weight:700;">Enregistrer</button></div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div style="padding:0 6px 14px;">
+            <button type="button" id="btnReset" style="padding:10px 14px;border-radius:12px;border:1px solid rgba(255,92,122,0.35);background:rgba(255,92,122,0.10);color:var(--text);font-weight:700;">Réinitialiser les données (mot de passe requis)</button>
+          </div>
+
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Montant</th><th>Référence</th><th>Note</th><th>Action</th></tr></thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="card-head"><h2>Changements</h2><div class="hint">Historique partagé</div></div>
+        <div class="list" id="changesList"></div>
+      </aside>
+    </div>
+
+    <footer>Cette application est interconnectée : toute personne ayant le lien voit les mêmes données et les changements en temps réel (rafraîchissement automatique).</footer>
+  </div>
+
+<script>
+(function(){
+  let state = { appName: "Plateforme Dépôts & Retraits", logoDataUrl: "", transactions: [], changes: [] };
+
+  function fmt(n){
+    try { return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"XOF",maximumFractionDigits:0}).format(n); }
+    catch(e){ return Number(n).toLocaleString("fr-FR")+" XOF"; }
+  }
+  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function applyBrand(){
+    document.getElementById("appTitle").textContent = state.appName || "Plateforme Dépôts & Retraits";
+    document.title = (state.appName || "Plateforme Dépôts & Retraits") + " — Public";
+    const img = document.getElementById("appLogoImg");
+    if(state.logoDataUrl){ img.src = state.logoDataUrl; img.style.display="block"; }
+    else { img.removeAttribute("src"); img.style.display="none"; }
+  }
+
+  function render(){
+    applyBrand();
+    const txBody = document.getElementById("txBody");
+    txBody.innerHTML = (state.transactions||[]).map(t=>{
+      const isDep = String(t.type||"").toLowerCase().includes("dép");
+      const pill = isDep ? "deposit":"withdraw";
+      const sign = isDep?"+":"-";
+      return `<tr>
+        <td class="muted">${esc(t.date)}</td>
+        <td><span class="pill ${pill}">${esc(t.type)}</span></td>
+        <td class="amount">${sign} ${fmt(t.amount)}</td>
+        <td class="muted">${esc(t.ref)}</td>
+        <td>${esc(t.note)}</td>
+        <td><button type="button" data-del="${esc(t.id)}" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,92,122,0.35);background:rgba(255,92,122,0.10);color:var(--text);">Supprimer</button></td>
+      </tr>`;
+    }).join("");
+
+    const txs = state.transactions||[];
+    const totalDep = txs.filter(t=>String(t.type||"").toLowerCase().includes("dép")).reduce((s,t)=>s+Number(t.amount||0),0);
+    const totalW = txs.filter(t=>!String(t.type||"").toLowerCase().includes("dép")).reduce((s,t)=>s+Number(t.amount||0),0);
+    document.getElementById("totalDeposits").textContent = fmt(totalDep);
+    document.getElementById("totalWithdrawals").textContent = fmt(totalW);
+    document.getElementById("balance").textContent = fmt(totalDep-totalW);
+
+    const cl = document.getElementById("changesList");
+    cl.innerHTML = (state.changes||[]).map(c=>`
+      <div class="item"><div class="item-top"><div class="item-title">${esc(c.title)}</div><div class="tag">${esc(c.tag)}</div></div><p>${esc(c.detail)}</p><small>${esc(c.when)}</small></div>
+    `).join("") || '<div class="muted" style="padding:8px 4px;">Aucun changement pour le moment.</div>';
+
+    const now = new Date().toLocaleString("fr-FR",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+    document.getElementById("statusText").textContent = "Synchronisé: " + now;
+  }
+
+  async function loadState(){
+    try{
+      const r = await fetch("/api/state",{cache:"no-store"});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      state = await r.json();
+      render();
+    }catch(e){
+      document.getElementById("statusText").textContent = "Erreur de connexion au serveur.";
+    }
+  }
+
+  document.getElementById("txForm").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+    const payload = {
+      date: document.getElementById("fDate").value.trim(),
+      type: document.getElementById("fType").value,
+      amount: document.getElementById("fAmount").value,
+      ref: document.getElementById("fRef").value.trim(),
+      note: document.getElementById("fNote").value.trim()
+    };
+    const r = await fetch("/api/transaction",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const data = await r.json().catch(()=> ({}));
+    if(!r.ok){ alert(data.error||"Erreur"); return; }
+    state = data; render(); e.target.reset();
+  });
+
+  document.getElementById("txBody").addEventListener("click", async (e)=>{
+    const btn = e.target.closest("button[data-del]");
+    if(!btn) return;
+    const id = btn.getAttribute("data-del");
+    if(!confirm("Supprimer cette opération ?")) return;
+    const r = await fetch("/api/transaction/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+    const data = await r.json().catch(()=> ({}));
+    if(!r.ok){ alert(data.error||"Erreur"); return; }
+    state = data; render();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", async ()=>{
+    const pwd = prompt("Mot de passe requis pour réinitialiser TOUTES les données (pour tout le monde) :");
+    if(pwd===null) return;
+    if(!confirm("Confirmer : supprimer toutes les données pour tout le monde ?")) return;
+    const r = await fetch("/api/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password: pwd})});
+    const data = await r.json().catch(()=> ({}));
+    if(!r.ok){ alert(data.error||"Erreur"); return; }
+    state = data; render(); alert("Données réinitialisées.");
+  });
+
+  document.getElementById("btnOpenSettings").addEventListener("click", ()=>{
+    const pwd = prompt("Mot de passe requis pour modifier le nom/logo :");
+    if(pwd===null) return;
+    window.__settingsPwd = pwd;
+    document.getElementById("settingsPanel").style.display="block";
+    document.getElementById("setAppName").value = state.appName || "";
+  });
+
+  document.getElementById("btnSaveBrand").addEventListener("click", async ()=>{
+    const pwd = window.__settingsPwd || prompt("Mot de passe :");
+    if(!pwd) return;
+    const appName = document.getElementById("setAppName").value.trim();
+    const fileInput = document.getElementById("setAppLogo");
+    const file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+    function save(logoDataUrl){
+      fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password: pwd, appName, logoDataUrl})})
+        .then(async r=>{ const d=await r.json().catch(()=>({})); if(!r.ok){ alert(d.error||"Erreur"); return; } state=d; render(); alert("Enregistré (visible pour tout le monde)."); })
+        .catch(()=>alert("Erreur réseau"));
+    }
+
+    if(file){
+      const reader = new FileReader();
+      reader.onload = ()=> save(String(reader.result||""));
+      reader.onerror = ()=> alert("Impossible de lire l'image.");
+      reader.readAsDataURL(file);
+    } else {
+      save(state.logoDataUrl || "");
+    }
+  });
+
+  loadState();
+  setInterval(loadState, 4000);
+})();
+</script>
+</body>
+</html>

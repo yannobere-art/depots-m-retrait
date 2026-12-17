@@ -1,0 +1,11 @@
+{
+  "name": "depot-retrait-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme de dépôt et retrait interconnectée (partagée)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
